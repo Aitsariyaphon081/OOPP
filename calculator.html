@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator - OOP Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .display {
+            background: #2d3436;
+            color: #00d4ff;
+            font-size: 32px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 60px;
+            font-weight: bold;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .number-btn {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .number-btn:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .number-btn:active {
+            transform: translateY(0);
+        }
+
+        .operator-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .operator-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .operator-btn:active {
+            transform: translateY(0);
+        }
+
+        .equal-btn {
+            background: #2ecc71;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .equal-btn:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .equal-btn:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn {
+            background: #e74c3c;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .clear-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn:active {
+            transform: translateY(0);
+        }
+
+        .history {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .history h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .empty-history {
+            color: #999;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .del-btn {
+            background: #f39c12;
+            color: white;
+        }
+
+        .del-btn:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .del-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Calculator</h1>
+        
+        <div class="display" id="display">0</div>
+
+        <div class="buttons-grid">
+            <button class="clear-btn" onclick="calc.clear()">AC</button>
+            <button class="del-btn" onclick="calc.deleteLastChar()">DEL</button>
+            <button class="operator-btn" onclick="calc.appendOperator('/')">/</button>
+            <button class="operator-btn" onclick="calc.appendOperator('*')">×</button>
+
+            <button class="number-btn" onclick="calc.appendNumber('7')">7</button>
+            <button class="number-btn" onclick="calc.appendNumber('8')">8</button>
+            <button class="number-btn" onclick="calc.appendNumber('9')">9</button>
+            <button class="operator-btn" onclick="calc.appendOperator('-')">−</button>
+
+            <button class="number-btn" onclick="calc.appendNumber('4')">4</button>
+            <button class="number-btn" onclick="calc.appendNumber('5')">5</button>
+            <button class="number-btn" onclick="calc.appendNumber('6')">6</button>
+            <button class="operator-btn" onclick="calc.appendOperator('+')">+</button>
+
+            <button class="number-btn" onclick="calc.appendNumber('1')">1</button>
+            <button class="number-btn" onclick="calc.appendNumber('2')">2</button>
+            <button class="number-btn" onclick="calc.appendNumber('3')">3</button>
+            <button class="operator-btn" onclick="calc.appendOperator('%')">%</button>
+
+            <button class="number-btn" style="grid-column: span 2;" onclick="calc.appendNumber('0')">0</button>
+            <button class="number-btn" onclick="calc.appendNumber('.')">.</button>
+            <button class="equal-btn" onclick="calc.calculate()">=</button>
+        </div>
+
+        <div class="history">
+            <h3>History</h3>
+            <div class="history-list" id="historyList">
+                <div class="empty-history">No calculations yet</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculator Number Class
+        class CalcNumber {
+            constructor(value) {
+                this.value = parseFloat(value);
+            }
+
+            add(num) {
+                return new CalcNumber(this.value + num.value);
+            }
+
+            subtract(num) {
+                return new CalcNumber(this.value - num.value);
+            }
+
+            multiply(num) {
+                return new CalcNumber(this.value * num.value);
+            }
+
+            divide(num) {
+                if (num.value === 0) {
+                    throw new Error("Cannot divide by zero");
+                }
+                return new CalcNumber(this.value / num.value);
+            }
+
+            modulo(num) {
+                if (num.value === 0) {
+                    throw new Error("Cannot modulo by zero");
+                }
+                return new CalcNumber(this.value % num.value);
+            }
+
+            getValue() {
+                return this.value;
+            }
+
+            toString() {
+                return this.value.toString();
+            }
+        }
+
+        // Calculator Engine Class
+        class CalculatorEngine {
+            constructor() {
+                this.firstNumber = null;
+                this.operator = null;
+                this.secondNumber = null;
+            }
+
+            setFirstNumber(num) {
+                this.firstNumber = new CalcNumber(num);
+            }
+
+            setSecondNumber(num) {
+                this.secondNumber = new CalcNumber(num);
+            }
+
+            setOperator(op) {
+                this.operator = op;
+            }
+
+            calculate() {
+                if (this.firstNumber === null || this.secondNumber === null || this.operator === null) {
+                    throw new Error("Invalid calculation");
+                }
+
+                let result;
+                switch (this.operator) {
+                    case '+':
+                        result = this.firstNumber.add(this.secondNumber);
+                        break;
+                    case '-':
+                        result = this.firstNumber.subtract(this.secondNumber);
+                        break;
+                    case '*':
+                        result = this.firstNumber.multiply(this.secondNumber);
+                        break;
+                    case '/':
+                        result = this.firstNumber.divide(this.secondNumber);
+                        break;
+                    case '%':
+                        result = this.firstNumber.modulo(this.secondNumber);
+                        break;
+                    default:
+                        throw new Error("Unknown operator");
+                }
+
+                return result.getValue();
+            }
+
+            getResult() {
+                const result = this.calculate();
+                return Math.round(result * 10000000000) / 10000000000;
+            }
+
+            reset() {
+                this.firstNumber = null;
+                this.operator = null;
+                this.secondNumber = null;
+            }
+        }
+
+        // Calculator UI Controller Class
+        class Calculator {
+            constructor() {
+                this.display = document.getElementById('display');
+                this.input = '';
+                this.engine = new CalculatorEngine();
+                this.history = [];
+            }
+
+            appendNumber(num) {
+                if (num === '.' && this.input.includes('.')) return;
+                this.input += num;
+                this.updateDisplay();
+            }
+
+            appendOperator(op) {
+                if (this.input === '') return;
+                
+                if (this.engine.firstNumber === null) {
+                    this.engine.setFirstNumber(this.input);
+                } else if (this.engine.operator !== null && this.input !== '') {
+                    try {
+                        const result = this.engine.getResult();
+                        this.engine.reset();
+                        this.engine.setFirstNumber(result);
+                        this.input = '';
+                    } catch (error) {
+                        alert(error.message);
+                        return;
+                    }
+                }
+
+                this.engine.setOperator(op);
+                this.input = '';
+                this.updateDisplay();
+            }
+
+            calculate() {
+                if (this.input === '' || this.engine.operator === null) return;
+                
+                try {
+                    this.engine.setSecondNumber(this.input);
+                    const result = this.engine.getResult();
+                    
+                    // Add to history
+                    const calculation = `${this.engine.firstNumber.getValue()} ${this.engine.operator} ${this.engine.secondNumber.getValue()} = ${result}`;
+                    this.addToHistory(calculation);
+                    
+                    this.engine.reset();
+                    this.input = result.toString();
+                    this.updateDisplay();
+                } catch (error) {
+                    alert(error.message);
+                    this.clear();
+                }
+            }
+
+            deleteLastChar() {
+                this.input = this.input.slice(0, -1);
+                this.updateDisplay();
+            }
+
+            clear() {
+                this.input = '';
+                this.engine.reset();
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                this.display.textContent = this.input || '0';
+            }
+
+            addToHistory(calculation) {
+                this.history.unshift(calculation);
+                if (this.history.length > 10) {
+                    this.history.pop();
+                }
+                this.updateHistoryDisplay();
+            }
+
+            updateHistoryDisplay() {
+                const historyList = document.getElementById('historyList');
+                if (this.history.length === 0) {
+                    historyList.innerHTML = '<div class="empty-history">No calculations yet</div>';
+                    return;
+                }
+                historyList.innerHTML = this.history.map(item => 
+                    `<div class="history-item">${item}</div>`
+                ).join('');
+            }
+        }
+
+        // Initialize calculator
+        const calc = new Calculator();
+    </script>
+</body>
+</html>
